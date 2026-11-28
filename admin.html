@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRONE BOYZZ | Admin Dashboard</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e16;color:#f5f8fc;font:15px Arial,sans-serif}header{padding:18px 5%;background:#101b28;border-bottom:1px solid #29425a;display:flex;justify-content:space-between;align-items:center;gap:15px;position:sticky;top:0;z-index:4}.logo{font-size:23px;font-weight:900;font-style:italic}.logo span{color:#079cff}.wrap{width:min(1050px,92%);margin:28px auto}.panel{background:#101b28;border:1px solid #29445d;border-radius:16px;padding:22px;margin:16px 0}.hidden{display:none!important}h1,h2{margin-top:0}h2{font-size:21px}p,.muted{color:#aebdca;line-height:1.5}label{display:block;font-size:13px;color:#d6e0e9;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #405970;border-radius:9px;background:#07111d;color:#fff;font:inherit}textarea{min-height:76px;resize:vertical}button{cursor:pointer;border:0;border-radius:9px;padding:12px 16px;background:#079cff;color:#06111d;font-weight:800}.secondary{background:transparent;color:#e7edf3;border:1px solid #526b81}.danger{background:#7d2934;color:white}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:200px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}.status{color:#b9d6ed;min-height:22px;margin-top:12px}.navtabs{display:flex;gap:8px;flex-wrap:wrap}.navtabs button{background:#1a2a3a;color:#eaf1f7}.navtabs button.active{background:#079cff;color:#07111d}.imagebox{display:flex;gap:10px;align-items:center}.imagebox input{flex:1}.imagebox button{white-space:nowrap}.thumb{width:76px;height:58px;object-fit:cover;border-radius:7px;background:#263849}.login{max-width:440px;margin:10vh auto}.hint{font-size:12px;color:#8296a8}.savebar{position:sticky;bottom:0;background:#0c1622ed;padding:14px;border:1px solid #29445d;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;backdrop-filter:blur(10px)}@media(max-width:680px){.grid{grid-template-columns:1fr}header{padding:14px 4%}.panel{padding:16px}.wrap{margin:18px auto}.savebar{flex-direction:column;align-items:stretch}}
+</style></head><body>
+<header><div class="logo">DRONE <span>BOYZZ</span> <small style="display:block;font-size:10px;letter-spacing:2px;color:#9eb0c0;font-style:normal">ADMIN DASHBOARD</small></div><button id="logout" class="secondary hidden">Sign out</button></header>
+<div class="wrap">
+<section id="login" class="panel login"><h1>Admin sign in</h1><p>Sign in to manage the public DRONE BOYZZ website.</p><label>Email</label><input id="email" type="email" value="thedroneboyzz@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><p><button id="loginBtn">Sign in</button></p><div class="status" id="loginStatus"></div></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h1>Manage your website</h1><p>Changes you publish here are shared with all visitors. Your public website has no admin controls.</p><div class="navtabs"><button class="active" data-tab="brand">Brand & Home</button><button data-tab="services">Services</button><button data-tab="gallery">Portfolio</button><button data-tab="about">About & Contact</button></div></div>
+<div id="tab-brand" class="panel tab"><h2>Brand & homepage</h2><div class="grid">
+<div class="field"><label>Public theme</label><select id="theme"><option value="blue">Blue / White / Black</option><option value="gold">Black / Gold</option></select></div>
+<div class="field"><label>Hero small heading</label><input id="heroEyebrow"></div>
+<div class="field"><label>Hero main heading</label><input id="heroTitle"></div>
+<div class="field"><label>Hero description</label><textarea id="heroDescription"></textarea></div>
+<div class="field"><label>Services section heading</label><input id="servicesHeading"></div>
+<div class="field"><label>Services section description</label><textarea id="servicesDescription"></textarea></div>
+</div></div>
+<div id="tab-services" class="panel tab hidden"><h2>Services</h2><div id="serviceFields"></div></div>
+<div id="tab-gallery" class="panel tab hidden"><h2>Portfolio gallery</h2><p>Paste an image URL or upload an image. Use your own wedding and drone photos for best results.</p><div id="galleryFields"></div></div>
+<div id="tab-about" class="panel tab hidden"><h2>About section</h2><div class="grid">
+<div class="field"><label>About heading</label><input id="aboutHeading"></div><div class="field"><label>About image URL</label><div class="imagebox"><input id="aboutImage"><button data-upload="aboutImage">Upload</button></div></div>
+<div class="field"><label>About description</label><textarea id="aboutDescription"></textarea></div><div class="field"><label>Additional about text</label><textarea id="aboutExtra"></textarea></div>
+</div><hr style="border-color:#29445d;margin:25px 0"><h2>Contact details</h2><div class="grid">
+<div class="field"><label>WhatsApp number (without +91)</label><input id="whatsapp"></div><div class="field"><label>Instagram profile URL</label><input id="instagram"></div>
+<div class="field"><label>Contact heading</label><input id="contactHeading"></div><div class="field"><label>Contact description</label><textarea id="contactDescription"></textarea></div>
+</div></div>
+<div class="savebar"><span class="muted">Remember to publish your changes.</span><div class="row" style="flex:0 0 auto"><button id="reload" class="secondary">Discard changes</button><button id="save">Publish changes</button></div></div>
+<div class="status" id="status"></div>
+</section>
+<p class="hint">Admin access is protected by Supabase authentication and database permissions. Never share your password or Supabase service_role key.</p>
+</div>
+<script>
+const cfg=window.DRONE_BOYZZ_SUPABASE||{},configured=cfg.url&&!cfg.url.includes('YOUR_SUPABASE')&&cfg.anonKey&&!cfg.anonKey.includes('YOUR_SUPABASE');
+const db=configured?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+const defaults={
+ theme:'blue',heroEyebrow:'Weddings · Pre-weddings · Aerial cinematography',heroTitle:'YOUR STORY. OUR PERSPECTIVE.',heroDescription:'Cinematic aerial photography and videography that turns your special moments into unforgettable stories.',
+ servicesHeading:'Make every angle unforgettable.',servicesDescription:'From grand celebrations to intimate stories, capture the view that makes it yours.',
+ services:[
+ {title:'Wedding Coverage',description:'Beautiful aerial perspectives of your celebration, venue and once-in-a-lifetime moments.',image:'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=85'},
+ {title:'Pre-Wedding Films',description:'Dreamy cinematic sequences and creative aerial shots for your love story.',image:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85'},
+ {title:'Aerial Photography',description:'Drone visuals for events, resorts, properties, travel and creative projects.',image:'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=85'}],
+ galleryHeading:'Our work, from above.',galleryDescription:'A selection of our aerial and cinematic work.',
+ gallery:['https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80','https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=700&q=80','https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=700&q=80','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80'],
+ aboutHeading:'We see the moments others miss.',aboutDescription:'DRONE BOYZZ brings a fresh perspective to weddings, pre-weddings and special events. Our focus is on cinematic storytelling, thoughtful framing and memorable aerial visuals.',aboutExtra:'Tell us about your event and we’ll help plan a shoot that fits your vision.',
+ aboutImage:'https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1100&q=85',
+ contactHeading:'Your next story starts here.',contactDescription:'For wedding, pre-wedding and aerial photography enquiries, get in touch.',whatsapp:'9016429059',instagram:'https://www.instagram.com/drone_boyzz/'
+};
+let content=structuredClone(defaults),theme='blue';
+const $=id=>document.getElementById(id),status=m=>$('status').textContent=m;
+function showDashboard(on){$('login').classList.toggle('hidden',on);$('dashboard').classList.toggle('hidden',!on);$('logout').classList.toggle('hidden',!on)}
+function addImageField(parent,label,key,value){const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.textContent=label;const row=document.createElement('div');row.className='imagebox';const inp=document.createElement('input');inp.id=key;inp.value=value||'';inp.type='url';inp.placeholder='https://…';const up=document.createElement('button');up.textContent='Upload';up.type='button';up.dataset.upload=key;const img=document.createElement('img');img.className='thumb';img.src=value||'';inp.addEventListener('input',()=>img.src=inp.value);row.append(inp,up,img);wrap.append(lab,row);parent.append(wrap)}
+function buildDynamicFields(){
+ const sf=$('serviceFields');sf.innerHTML='';
+ content.services.forEach((s,i)=>{const box=document.createElement('div');box.style.cssText='border-top:1px solid #29445d;padding:12px 0';const h=document.createElement('h3');h.textContent='Service '+(i+1);box.append(h);
+ const grid=document.createElement('div');grid.className='grid';
+ for(const [key,label,val] of [['title','Service title',s.title],['description','Description',s.description]]){const f=document.createElement('div');f.className='field';const l=document.createElement('label');l.textContent=label;const inp=key==='description'?document.createElement('textarea'):document.createElement('input');inp.id=`service${i}_${key}`;inp.value=val||'';f.append(l,inp);grid.append(f)}
+ box.append(grid);addImageField(box,'Service image URL',`service${i}_image`,s.image);sf.append(box)});
+ const gf=$('galleryFields');gf.innerHTML='';
+ const gh=document.createElement('div');gh.className='field';gh.innerHTML='<label>Gallery heading</label><input id="galleryHeading">';gf.append(gh);$('galleryHeading').value=content.galleryHeading||'';
+ const gd=document.createElement('div');gd.className='field';gd.innerHTML='<label>Gallery description</label><textarea id="galleryDescription"></textarea>';gf.append(gd);$('galleryDescription').value=content.galleryDescription||'';
+ content.gallery.forEach((url,i)=>addImageField(gf,'Portfolio image '+(i+1),`gallery${i}`,url));
+}
+function fillForm(){
+ $('theme').value=theme;
+ ['heroEyebrow','heroTitle','heroDescription','servicesHeading','servicesDescription','aboutHeading','aboutDescription','aboutExtra','aboutImage','contactHeading','contactDescription','whatsapp','instagram'].forEach(k=>$(k).value=content[k]||'');
+ buildDynamicFields();
+}
+async function loadContent(){status('Loading saved website content…');const {data,error}=await db.from('site_settings').select('theme,content').eq('id',1).single();if(error){status('Could not load settings: '+error.message);return}theme=data.theme||'blue';content={...structuredClone(defaults),...(data.content||{})};content.services=data.content?.services||structuredClone(defaults.services);content.gallery=data.content?.gallery||[...defaults.gallery];fillForm();status('Loaded current published website content.')}
+function collect(){const c={};['heroEyebrow','heroTitle','heroDescription','servicesHeading','servicesDescription','aboutHeading','aboutDescription','aboutExtra','aboutImage','contactHeading','contactDescription','whatsapp','instagram','galleryHeading','galleryDescription'].forEach(k=>c[k]=$(k)?.value.trim()??content[k]);c.services=content.services.map((s,i)=>({title:$(`service${i}_title`).value.trim(),description:$(`service${i}_description`).value.trim(),image:$(`service${i}_image`).value.trim()}));c.gallery=content.gallery.map((u,i)=>$(`gallery${i}`).value.trim());return c}
+$('loginBtn').onclick=async()=>{if(!db){$('loginStatus').textContent='Setup required: enter your Supabase URL and anon key in config.js.';return}const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginStatus').textContent='Sign-in failed: '+error.message;return}showDashboard(true);await loadContent()};
+$('logout').onclick=async()=>{await db.auth.signOut();showDashboard(false)};
+$('save').onclick=async()=>{const next=collect();status('Publishing changes…');const {error}=await db.from('site_settings').update({theme:$('theme').value,content:next,updated_at:new Date().toISOString()}).eq('id',1);if(error){status('Publish failed: '+error.message);return}theme=$('theme').value;content=next;status('Published! Visitors will see the updated website when they refresh.')};
+$('reload').onclick=loadContent;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+b.dataset.tab))});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-upload]');if(!b)return;const key=b.dataset.upload;const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>12*1024*1024){status('Image is too large. Please use an image under 12 MB.');return}status('Uploading image…');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await db.storage.from('droneboyzz-media').upload(path,file,{upsert:false,contentType:file.type});if(error){status('Upload failed: '+error.message);return}const {data}=db.storage.from('droneboyzz-media').getPublicUrl(path);const input=$(key);input.value=data.publicUrl;input.dispatchEvent(new Event('input'));status('Image uploaded. Click Publish changes to make it live.')};picker.click()});
+if(db){db.auth.getSession().then(async({data})=>{if(data.session){showDashboard(true);await loadContent()}})}
+</script></body></html>
